@@ -23,6 +23,12 @@ def distinct_words(corpus):
     num_corpus_words = 0
 
     # ### START CODE HERE ###
+    # Flatten the corpus into a single list of words
+    flat_corpus = [word for doc in corpus for word in doc]
+    # Find the set of unique words
+    corpus_words = sorted(list(set(flat_corpus)))
+    # Get the number of unique words
+    num_corpus_words = len(corpus_words)
     # ### END CODE HERE ###
 
     return corpus_words, num_corpus_words
@@ -50,6 +56,23 @@ def compute_co_occurrence_matrix(corpus, window_size=4):
     word2Ind = {}
 
     # ### START CODE HERE ###
+    word2Ind = {word: i for i, word in enumerate(words)}
+    M = np.zeros((num_words, num_words))
+
+    for doc in corpus:
+        for i, center_word in enumerate(doc):
+            center_word_idx = word2Ind[center_word]
+            # Define the window boundaries
+            start_idx = max(0, i - window_size)
+            end_idx = min(len(doc), i + window_size + 1)
+            
+            # Iterate through the context words in the window
+            for j in range(start_idx, end_idx):
+                if i == j:
+                    continue
+                context_word = doc[j]
+                context_word_idx = word2Ind[context_word]
+                M[center_word_idx, context_word_idx] += 1
     # ### END CODE HERE ###
 
     return M, word2Ind
@@ -72,6 +95,8 @@ def reduce_to_k_dim(M, k=2):
     print("Running Truncated SVD over %i words..." % (M.shape[0]))
 
     # ### START CODE HERE ###
+    svd = TruncatedSVD(n_components=k, n_iter=n_iter)
+    M_reduced = svd.fit_transform(M)
     # ### END CODE HERE ###
 
     print("Done.")
